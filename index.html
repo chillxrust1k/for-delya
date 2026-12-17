@@ -230,6 +230,8 @@ const CONFIG = {
     "приготовить что-нибудь вместе (и не спалить кухню)",
     "съездить куда-нибудь вдвоём",
     "сфоткаться вместе, наконец-то",
+    "купить комп делечке",
+    "покушать роллы",
     "обниматься много-много"
   ],
   noTexts: ["точно нет?","ну пожалуйста 🥺","кнопка не работает","попробуй другую","я подожду"],
@@ -321,12 +323,11 @@ const env=$('env'),lt=$('letter'),lw=$('lwrap');let opened=false;
 const stks=CONFIG.stickers.map(o=>{const el=document.createElement('div');el.className='stk';
   const z=innerWidth<600?.68:1;el.style.cssText=`left:${o.x}%;top:${o.y}%;width:${o.size*z}px;font-size:${o.size*.85*z}px;--r:${o.r}deg`;
   if(/\.(png|jpe?g|gif|webp)$/i.test(o.s)){const im=new Image();im.src=o.s;im.alt='';el.append(im);el.classList.add('pic')}else el.textContent=o.s;
-  let sx,sy,moved=false,tm;
-  el.addEventListener('pointerdown',e=>{e.preventDefault();clearTimeout(tm);el.setPointerCapture(e.pointerId);sx=e.clientX;sy=e.clientY;moved=false;el.classList.remove('back','boing');el.classList.add('drag')});
-  el.addEventListener('pointermove',e=>{if(!el.classList.contains('drag'))return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>5)moved=true;el.style.setProperty('--dx',dx+'px');el.style.setProperty('--dy',dy+'px')});
+  let sx,sy,ox=0,oy=0,cx0=0,cy0=0,moved=false;
+  el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);sx=e.clientX;sy=e.clientY;cx0=ox;cy0=oy;moved=false;el.classList.remove('back','boing');el.classList.add('drag')});
+  el.addEventListener('pointermove',e=>{if(!el.classList.contains('drag'))return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>5)moved=true;ox=cx0+dx;oy=cy0+dy;el.style.setProperty('--dx',ox+'px');el.style.setProperty('--dy',oy+'px')});
   const up=()=>{if(!el.classList.contains('drag'))return;el.classList.remove('drag');
-    if(!moved){void el.offsetWidth;el.classList.add('boing');return}
-    tm=setTimeout(()=>{el.classList.add('back');el.style.setProperty('--dx','0px');el.style.setProperty('--dy','0px')},1800)};
+    if(!moved){void el.offsetWidth;el.classList.add('boing')}};
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);lw.append(el);return [o.at,el]});
 function openLetter(){if(opened)return;opened=true;env.classList.add('open');
   setTimeout(()=>{lw.style.display='block';lt.classList.add('cursor');const txt=CONFIG.letter;let i=0;
